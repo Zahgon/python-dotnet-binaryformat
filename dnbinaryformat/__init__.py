@@ -86,17 +86,7 @@ class LengthPrefixedString(vstruct.VStruct):
         self.Value = ''
 
     def vsParse(self, bytez, offset=0, fast=False):
-        length = bytez[offset + 0] & 0b01111111
-        if bytez[offset + 0] & 0b10000000:
-            # TODO: need an example of this to test against
-            # don't want to code blind.
-            raise NotImplementedError()
-
-        value = bytez[offset + 1:offset + 1 + length].decode('utf-8')
-
-        self.Length = length
-        self.Value = value
-        return offset + length + 1
+        pass
 
     def __repr__(self):
         return 'LengthPrefixedString: %s' % (self.Value)
@@ -135,7 +125,7 @@ class StringWithCode(vstruct.VStruct):
         self.StringValue = LengthPrefixedString()
 
     def pcb_PrimitiveTypeEnum(self):
-        assert self.PrimitiveTypeEnum == PrimitiveTypeEnumeration.String
+        pass
 
 
 class ArrayOfValueWithCode(vstruct.VStruct):
@@ -145,8 +135,7 @@ class ArrayOfValueWithCode(vstruct.VStruct):
         self.ListOfValueWithCode = vstruct.VArray()
 
     def pcb_Length(self):
-        for i in range(self.Length):
-            self.ListOfValueWithCode.vsAddElement(ValueWithCode())
+        pass
 
 
 class BinaryMethodCall(vstruct.VStruct):
@@ -164,7 +153,7 @@ class BinaryMethodCall(vstruct.VStruct):
 
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumeration.MethodCall
+        pass
 
 
 
@@ -180,8 +169,7 @@ class ClassInfo(vstruct.VStruct):
         self.MemberNames = vstruct.VArray()
 
     def pcb_MemberCount(self):
-        for i in range(self.MemberCount):
-            self.MemberNames.vsAddElement(LengthPrefixedString())
+        pass
 
 
 class MemberTypeInfo(vstruct.VStruct):
@@ -193,24 +181,10 @@ class MemberTypeInfo(vstruct.VStruct):
         self.AdditionalInfos = vstruct.VArray()
 
     def set_member_count(self, member_count):
-        if self.member_count != 0:
-            raise ValueError('cannot set member count after it is initialized')
-
-        for i in range(member_count):
-            self.BinaryTypeEnums.vsAddElement(v_uint8(enum=BinaryTypeEnumerator))
+        pass
 
     def pcb_BinaryTypeEnums(self):
-        for (_, entry) in self.BinaryTypeEnums:
-            if int(entry) == BinaryTypeEnumerator.Primitive:
-                self.AdditionalInfos.vsAddElement(v_uint8(enum=PrimitiveTypeEnumeration))
-            elif int(entry) == BinaryTypeEnumerator.SystemClass:
-                self.AdditionalInfos.vsAddElement(LengthPrefixedString())
-            elif int(entry) == BinaryTypeEnumerator.Class:
-                self.AdditionalInfos.vsAddElement(ClassTypeInfo())
-            elif int(entry) == BinaryTypeEnumerator.PrimitiveArray:
-                self.AdditionalInfos.vsAddElement(v_uint8(enum=PrimitiveTypeEnumeration))
-            else:
-                continue
+        pass
 
 
 class SystemClassWithMembersAndTypes(vstruct.VStruct):
@@ -221,10 +195,10 @@ class SystemClassWithMembersAndTypes(vstruct.VStruct):
         self.MemberTypeInfo = MemberTypeInfo(member_count=0)
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.SystemClassWithMembersAndTypes
+        pass
 
     def pcb_ClassInfo(self):
-        self.MemberTypeInfo.set_member_count(self.ClassInfo.MemberCount)
+        pass
 
 
 class MemberReference(vstruct.VStruct):
@@ -234,7 +208,7 @@ class MemberReference(vstruct.VStruct):
         self.IdRef = v_int32()
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.MemberReference
+        pass
 
 
 class BinaryObjectString(vstruct.VStruct):
@@ -245,7 +219,7 @@ class BinaryObjectString(vstruct.VStruct):
         self.Value = LengthPrefixedString()
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.BinaryObjectString
+        pass
 
 
 class ObjectNull(vstruct.VStruct):
@@ -254,7 +228,7 @@ class ObjectNull(vstruct.VStruct):
         self.RecordTypeEnum = v_uint8(enum=RecordTypeEnumerator)
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.ObjectNull
+        pass
 
 
 class MemberPrimitiveTyped(vstruct.VStruct):
@@ -266,15 +240,10 @@ class MemberPrimitiveTyped(vstruct.VStruct):
         self._eof = v_bytes()
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.MemberPrimitiveTyped
+        pass
 
     def pcb_PrimitiveTypeEnum(self):
-        if int(self.PrimitiveTypeEnum) == 0x0:
-            # enum instance is not documented. seems to be | 00 00 | in practice?
-            self.vsInsertField('Value', v_uint16(), '_eof')
-        else:
-            # trivial to implement, once we see sample data.
-            raise NotImplementedError()
+        pass
 
 
 class ClassWithId(vstruct.VStruct):
@@ -285,7 +254,7 @@ class ClassWithId(vstruct.VStruct):
         self.MetadataId = v_int32()
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.ClassWithId
+        pass
 
 
 class ArrayInfo(vstruct.VStruct):
@@ -305,14 +274,10 @@ class ArraySinglePrimitive(vstruct.VStruct):
         self._eof = v_bytes()
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.ArraySinglePrimitive
+        pass
 
     def pcb_PrimitiveTypeEnum(self):
-        if self.PrimitiveTypeEnum == PrimitiveTypeEnumeration.Byte:
-            self.vsInsertField('Value', v_bytes(size=self.ArrayInfo.Length), '_eof')
-        else:
-            # trivial to implement, once we see sample data
-            raise NotImplementedError()
+        pass
 
 
 class MessageEnd(vstruct.VStruct):
@@ -321,7 +286,7 @@ class MessageEnd(vstruct.VStruct):
         self.RecordTypeEnum = v_uint8(enum=RecordTypeEnumerator)
 
     def pcb_RecordTypeEnum(self):
-        assert self.RecordTypeEnum == RecordTypeEnumerator.MessageEnd
+        pass
 
 
 class SerializedData(vstruct.VArray):
@@ -330,43 +295,8 @@ class SerializedData(vstruct.VArray):
         self.count = 0
 
     def vsParse(self, bytez, offset=0, fast=False):
-        while len(bytez) > offset:
-            record_type = bytez[offset]
-
-            if record_type == RecordTypeEnumerator.SerializedStreamHeader:
-                record = SerializationHeaderRecord()
-            elif record_type == RecordTypeEnumerator.SystemClassWithMembersAndTypes:
-                record = SystemClassWithMembersAndTypes()
-            elif record_type == RecordTypeEnumerator.ClassWithId:
-                record = ClassWithId()
-            elif record_type == RecordTypeEnumerator.MemberReference:
-                record = MemberReference()
-            elif record_type == RecordTypeEnumerator.BinaryObjectString:
-                record = BinaryObjectString()
-            elif record_type == RecordTypeEnumerator.ObjectNull:
-                record = ObjectNull()
-            elif record_type == RecordTypeEnumerator.MemberPrimitiveTyped:
-                record = MemberPrimitiveTyped()
-            elif record_type == RecordTypeEnumerator.ArraySinglePrimitive:
-                record = ArraySinglePrimitive()
-            elif record_type == RecordTypeEnumerator.MessageEnd:
-                record = MessageEnd()
-            else:
-                # these other options are documented, just not implemented here yet
-                raise NotImplementedError()
-
-            record.vsParse(bytez, offset)
-            self.vsAddElement(record)
-            offset += len(record)
-            self.count += 1
-
-            if record_type == RecordTypeEnumerator.MessageEnd:
-                break
-
-        return offset
+        pass
 
 
 def deserialize(buf):
-    d = SerializedData()
-    d.vsParse(buf)
-    return d
+    pass
